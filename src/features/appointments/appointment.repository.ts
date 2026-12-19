@@ -35,8 +35,8 @@ export const insertCita = async (usuarioId: string, input: CreateAppointmentInpu
   const { rows } = await pool.query(
     `INSERT INTO citas ("usuarioID", "proveedorID", "servicioID", "sucursalID", nombre_solicitante, whatsapp_solicitante, correo_solicitante, fecha_solicitada, notas)
      VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9) RETURNING *`,
-    [usuarioId, input.proveedorId, input.servicioId, input.sucursalId ?? null,
-     input.nombreSolicitante, input.whatsappSolicitante, input.correoSolicitante, input.fechaSolicitada, input.notas ?? null]
+    [usuarioId, input.proveedor_id, input.servicio_id, input.sucursal_id ?? null,
+     input.nombre_solicitante, input.whatsapp_solicitante, input.correo_solicitante, input.fecha_solicitada, input.notas ?? null]
   );
   return rows[0];
 };
@@ -46,13 +46,13 @@ export const updateCitaById = async (id: string, input: UpdateAppointmentInput) 
   const values: unknown[] = [];
   let idx = 1;
 
-  if (input.proveedorId !== undefined) { fields.push(`"proveedorID" = $${idx++}`); values.push(input.proveedorId); }
-  if (input.servicioId !== undefined) { fields.push(`"servicioID" = $${idx++}`); values.push(input.servicioId); }
-  if (input.sucursalId !== undefined) { fields.push(`"sucursalID" = $${idx++}`); values.push(input.sucursalId); }
-  if (input.nombreSolicitante !== undefined) { fields.push(`nombre_solicitante = $${idx++}`); values.push(input.nombreSolicitante); }
-  if (input.whatsappSolicitante !== undefined) { fields.push(`whatsapp_solicitante = $${idx++}`); values.push(input.whatsappSolicitante); }
-  if (input.correoSolicitante !== undefined) { fields.push(`correo_solicitante = $${idx++}`); values.push(input.correoSolicitante); }
-  if (input.fechaSolicitada !== undefined) { fields.push(`fecha_solicitada = $${idx++}`); values.push(input.fechaSolicitada); }
+  if (input.proveedor_id !== undefined) { fields.push(`"proveedorID" = $${idx++}`); values.push(input.proveedor_id); }
+  if (input.servicio_id !== undefined) { fields.push(`"servicioID" = $${idx++}`); values.push(input.servicio_id); }
+  if (input.sucursal_id !== undefined) { fields.push(`"sucursalID" = $${idx++}`); values.push(input.sucursal_id); }
+  if (input.nombre_solicitante !== undefined) { fields.push(`nombre_solicitante = $${idx++}`); values.push(input.nombre_solicitante); }
+  if (input.whatsapp_solicitante !== undefined) { fields.push(`whatsapp_solicitante = $${idx++}`); values.push(input.whatsapp_solicitante); }
+  if (input.correo_solicitante !== undefined) { fields.push(`correo_solicitante = $${idx++}`); values.push(input.correo_solicitante); }
+  if (input.fecha_solicitada !== undefined) { fields.push(`fecha_solicitada = $${idx++}`); values.push(input.fecha_solicitada); }
   if (input.notas !== undefined) { fields.push(`notas = $${idx++}`); values.push(input.notas); }
 
   if (fields.length === 0) return findCitaById(id);

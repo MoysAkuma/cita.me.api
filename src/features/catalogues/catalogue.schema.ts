@@ -23,6 +23,7 @@ export const createStatusSchema = z.object({
 });
 
 export const createCiudadSchema = z.object({
+  estadoId: z.number().int().positive().optional(),
   name: z.string().min(1).max(255),
 });
 

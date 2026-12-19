@@ -15,10 +15,16 @@ export const registerSchema = z.object({
   profile_photo_url: z.string().optional(),
 });
 
-export const loginSchema = z.object({
-  correo: z.string().email(),
-  contraseña: z.string().min(1),
-});
+export const loginSchema = z
+  .object({
+    correo: z.string().email().optional(),
+    telefono: z.string().min(1).optional(),
+    contraseña: z.string().min(1),
+  })
+  .refine((data) => data.correo || data.telefono, {
+    message: 'Se requiere correo o telefono',
+    path: ['correo'],
+  });
 
 export const refreshTokenSchema = z.object({
   refreshToken: z.string().min(1),

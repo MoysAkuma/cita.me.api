@@ -13,7 +13,7 @@ export const validate = (schemas: ValidationTargets) => {
     if (schemas.body) {
       const result = schemas.body.safeParse(req.body);
       if (!result.success) {
-        errorResponse(res, 'Validation error', 400, result.error.errors);
+        errorResponse(res, 'Validation error', 400, result.error.issues);
         return;
       }
       req.body = result.data;
@@ -21,14 +21,14 @@ export const validate = (schemas: ValidationTargets) => {
     if (schemas.params) {
       const result = schemas.params.safeParse(req.params);
       if (!result.success) {
-        errorResponse(res, 'Invalid parameters', 400, result.error.errors);
+        errorResponse(res, 'Invalid parameters', 400, result.error.issues);
         return;
       }
     }
     if (schemas.query) {
       const result = schemas.query.safeParse(req.query);
       if (!result.success) {
-        errorResponse(res, 'Invalid query parameters', 400, result.error.errors);
+        errorResponse(res, 'Invalid query parameters', 400, result.error.issues);
         return;
       }
     }

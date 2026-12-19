@@ -1,6 +1,6 @@
 import { pool } from '../../config/database';
 import {
-  CreateProviderInput, UpdateProviderInput,
+  UpdateProviderInput,
   CreateSucursalInput, UpdateSucursalInput,
   CreateEmpleadoInput, CreateServicioInput, UpdateServicioInput,
   CreateHorarioInput, UpdateHorarioInput, CreateDocumentacionInput,
@@ -251,7 +251,7 @@ export const insertHorario = async (proveedorId: string, input: CreateHorarioInp
      VALUES ($1, $2, $3, $4, $5, $6) RETURNING *`,
     [proveedorId, input.dia_semana, 
       input.hora_apertura, 
-      input.hora_cierre, true, '']
+      input.hora_cierre, true, input.disponibilidad ?? '']
   );
   return rows[0];
 };

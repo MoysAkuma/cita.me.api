@@ -121,8 +121,8 @@ export const insertStatus = async (input: CreateStatusInput) => {
 
 export const insertCiudad = async (input: CreateCiudadInput) => {
   const { rows } = await pool.query(
-    'INSERT INTO ciudades (name) VALUES ($1) RETURNING *',
-    [input.name]
+    'INSERT INTO ciudades (name, estadoid) VALUES ($1, $2) RETURNING *',
+    [input.name, input.estadoId ?? null]
   );
   return rows[0];
 };

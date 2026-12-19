@@ -1,5 +1,5 @@
 import { pool } from '../../config/database';
-import { RegisterInput, LoginInput } from './auth.schema';
+import { RegisterInput } from './auth.schema';
 
 export const insertUsuario = async (
   input: RegisterInput,
@@ -33,6 +33,22 @@ export const findUsuarioByCorreo = async (correo: string) => {
     [correo]
   );
   return rows[0] ?? null;
+};
+
+export const findUsuarioByTelefono = async (telefono: string) => {
+  const { rows } = await pool.query(
+    'SELECT * FROM usuarios WHERE telefono = $1 LIMIT 1',
+    [telefono]
+  );
+  return rows[0] ?? null;
+};
+
+export const findProveedorIdByUserId = async (userId: string): Promise<string | null> => {
+  const { rows } = await pool.query(
+    'SELECT id FROM proveedores WHERE user_id = $1 LIMIT 1',
+    [userId]
+  );
+  return rows[0]?.id ?? null;
 };
 
 export const insertLogLogin = async (correo: string) => {

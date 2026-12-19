@@ -111,7 +111,8 @@ export const onboarding = async (userId: string, input: CreateOnboardingInput): 
       await providerRepository.insertHorario(provider.id, {
         dia_semana: horario.dia_semana,
         hora_apertura: horario.hora_apertura,
-        hora_cierre: horario.hora_cierre
+        hora_cierre: horario.hora_cierre,
+        disponibilidad: horario.disponibilidad
       });
     }
   }

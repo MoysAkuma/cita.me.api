@@ -32,9 +32,6 @@ export const createOnboardingSchema = z.object({
   telefono: z.string().optional(),
   whatsapp: z.string().optional(),
   email: z.string().email().optional(),
-  dias_descanso : z.array(z.number().int().min(0).max(6)).optional(),
-  hora_apertura : z.string().optional(),
-  hora_cierre : z.string().optional(),
   servicios : z.array(z.object({
     nombre: z.string().min(1).max(255),
     duracion: z.number().int().positive(),
@@ -44,7 +41,8 @@ export const createOnboardingSchema = z.object({
   horarios : z.array(z.object({
     hora_apertura: z.string(),
     hora_cierre: z.string(),
-    dia_semana: z.number().int().min(0).max(6)
+    dia_semana: z.number().int().min(0).max(6),
+    disponibilidad: z.string().max(20).optional(),
   })).optional(),
   datos_legales : z.object({
     razon_social: z.string().optional(),

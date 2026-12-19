@@ -32,7 +32,9 @@ export const register = async (input: RegisterInput) => {
 };
 
 export const login = async (input: LoginInput) => {
-  const user = await authRepository.findUsuarioByCorreo(input.correo);
+  const user = input.correo
+    ? await authRepository.findUsuarioByCorreo(input.correo)
+    : await authRepository.findUsuarioByTelefono(input.telefono!);
 
   if (!user) {
     throw new Error('Invalid credentials');
@@ -46,7 +48,9 @@ export const login = async (input: LoginInput) => {
   await authRepository.insertLogLogin(user.correo);
 
   const tokens = generateTokens(user.id);
-  const { contraseña: _, ...safeUser } = user;
+  const { contraseña: _, ...userData } = user;
+  const proveedorId = await authRepository.findProveedorIdByUserId(user.id);
+  const safeUser = { ...userData, is_provider: proveedorId !== null, proveedor_id: proveedorId };
   return { user: safeUser, ...tokens };
 };
 

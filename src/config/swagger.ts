@@ -60,9 +60,11 @@ const swaggerDefinition = {
       },
       LoginInput: {
         type: 'object',
-        required: ['correo', 'contraseña'],
+        description: 'Se requiere correo o telefono, junto con la contraseña',
+        required: ['contraseña'],
         properties: {
           correo: { type: 'string', format: 'email', example: 'juan@ejemplo.com' },
+          telefono: { type: 'string', example: '5512345678' },
           contraseña: { type: 'string', example: 'S3cr3t0!' },
         },
       },
@@ -187,18 +189,6 @@ const swaggerDefinition = {
           telefono: { type: 'string', example: '+5215555555555' },
           whatsapp: { type: 'string', example: '+5215555555555' },
           email: { type: 'string', format: 'email', example: 'contacto@clinicasanjose.com' },
-          hora_apertura: {
-            type: 'string',
-            pattern: '^([01]\\d|2[0-3]):[0-5]\\d$',
-            example: '09:00',
-            description: 'Formato HH:mm',
-          },
-          hora_cierre: {
-            type: 'string',
-            pattern: '^([01]\\d|2[0-3]):[0-5]\\d$',
-            example: '18:00',
-            description: 'Formato HH:mm',
-          },
           servicios: {
             type: 'array',
             items: {
@@ -222,6 +212,7 @@ const swaggerDefinition = {
           },
           horarios: {
             type: 'array',
+            description: 'Un horario por día abierto; los días no enviados quedan cerrados',
             items: {
               type: 'object',
               required: ['hora_apertura', 'hora_cierre', 'dia_semana'],
@@ -236,12 +227,13 @@ const swaggerDefinition = {
                   pattern: '^([01]\\d|2[0-3]):[0-5]\\d$',
                   example: '18:00',
                 },
-                dia_semana: { type: 'integer', minimum: 0, maximum: 6, example: 1 },
+                dia_semana: { type: 'integer', minimum: 0, maximum: 6, example: 1, description: '0 = Domingo, 6 = Sábado' },
+                disponibilidad: { type: 'string', enum: ['Alta', 'Baja', 'Normal'], example: 'Normal' },
               },
             },
             example: [
-              { hora_apertura: '09:00', hora_cierre: '18:00', dia_semana: 1 },
-              { hora_apertura: '09:00', hora_cierre: '18:00', dia_semana: 2 },
+              { hora_apertura: '09:00', hora_cierre: '18:00', dia_semana: 1, disponibilidad: 'Normal' },
+              { hora_apertura: '09:00', hora_cierre: '18:00', dia_semana: 2, disponibilidad: 'Alta' },
             ],
           },
           datos_legales: {
@@ -475,6 +467,7 @@ const swaggerDefinition = {
         type: 'object',
         properties: {
           id: { type: 'integer', example: 1 },
+          estadoid: { type: 'integer', nullable: true, example: 9 },
           name: { type: 'string', example: 'Ciudad de México' },
         },
       },

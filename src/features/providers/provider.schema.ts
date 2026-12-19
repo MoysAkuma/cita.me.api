@@ -53,6 +53,35 @@ export const createOnboardingSchema = z.object({
 
 export const updateProviderSchema = createProviderSchema.partial();
 
+const profileScheduleSchema = z.object({
+  id: z.number().int().positive().optional(),
+  dia_semana: z.number().int().min(0).max(6),
+  hora_apertura: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  hora_cierre: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d$/),
+  disponibilidad: z.string().min(1).max(20),
+}).refine((schedule) => schedule.hora_apertura < schedule.hora_cierre, {
+  message: 'Closing time must be after opening time',
+});
+
+export const updateProfileSchema = z.object({
+  nombre_comercial: z.string().trim().min(1).max(100),
+  descripcion: z.string().max(500),
+  direccion: z.string().max(200),
+  telefono: z.string().max(20),
+  whatsapp: z.string().max(20),
+  servicios: z.array(z.object({
+    name: z.string().trim().min(1).max(100),
+    descripcion: z.string().max(500),
+    duration: z.number().int().positive(),
+    precio: z.number().positive(),
+  })).max(50),
+  horarios: z.array(profileScheduleSchema).max(7),
+}).refine((profile) => new Set(profile.horarios.map((schedule) => schedule.dia_semana)).size === profile.horarios.length, {
+  message: 'Schedules must have unique days',
+});
+
+export type UpdateProfileInput = z.infer<typeof updateProfileSchema>;
+
 export const createSucursalSchema = z.object({
   nombre: z.string().min(1).max(255),
   direccion: z.string().optional(),

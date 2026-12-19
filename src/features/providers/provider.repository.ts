@@ -1,6 +1,6 @@
 import { pool } from '../../config/database';
 import {
-  UpdateProviderInput,
+  UpdateProviderInput, UpdateProfileInput,
   CreateSucursalInput, UpdateSucursalInput,
   CreateEmpleadoInput, CreateServicioInput, UpdateServicioInput,
   CreateHorarioInput, UpdateHorarioInput, CreateDocumentacionInput,
@@ -74,6 +74,11 @@ export const findProveedorById = async (id: string) => {
   return rows[0] ?? null;
 };
 
+export const isProviderOwner = async (id: string, userId: string): Promise<boolean> => {
+  const result = await pool.query('SELECT 1 FROM proveedores WHERE id = $1 AND user_id = $2', [id, userId]);
+  return Boolean(result.rowCount);
+};
+
 export const insertProveedor = async (userId: string, input: CreateOnboardingInput) => {
   const { rows } = await pool.query(
     `INSERT INTO proveedores (user_id, categoria, nombre_legal, nombre_comercial, rfc, descripcion, direccion, ciudad, estado, pais, rating, codigo_postal, telefono, telefono_whatsapp)
@@ -119,6 +124,76 @@ export const updateProveedorById = async (id: string, input: UpdateProviderInput
     values
   );
   return rows[0] ?? null;
+};
+
+export const updateProfile = async (id: string, userId: string, input: UpdateProfileInput) => {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+    const owner = await client.query(
+      'SELECT id FROM proveedores WHERE id = $1 AND user_id = $2 FOR UPDATE',
+      [id, userId]
+    );
+    if (!owner.rowCount) {
+      await client.query('ROLLBACK');
+      return 'not_found' as const;
+    }
+
+    await client.query(
+      `UPDATE proveedores SET nombre_comercial = $1, descripcion = $2, direccion = $3,
+       telefono = $4, telefono_whatsapp = $5 WHERE id = $6`,
+      [input.nombre_comercial, input.descripcion, input.direccion, input.telefono, input.whatsapp, id]
+    );
+    for (const service of input.servicios) {
+      await client.query(
+        `INSERT INTO servicios (proveedor_id, name, duration, descripcion, precio, rating, es_destacado, orden)
+         VALUES ($1, $2, $3, $4, $5, '1', false, 0)`,
+        [id, service.name, service.duration, service.descripcion, service.precio]
+      );
+    }
+    for (const schedule of input.horarios) {
+      if (schedule.id !== undefined) {
+        const result = await client.query(
+          `UPDATE horarios SET hora_apertura = $1, hora_cierre = $2, disponibilidad = $3
+           WHERE id = $4 AND proveedor_id = $5 AND dia_semana = $6`,
+          [schedule.hora_apertura, schedule.hora_cierre, schedule.disponibilidad, schedule.id, id, schedule.dia_semana]
+        );
+        if (!result.rowCount) {
+          await client.query('ROLLBACK');
+          return 'invalid_schedule' as const;
+        }
+      } else {
+        const existing = await client.query(
+          'SELECT id FROM horarios WHERE proveedor_id = $1 AND dia_semana = $2',
+          [id, schedule.dia_semana]
+        );
+        if (existing.rowCount) {
+          await client.query('ROLLBACK');
+          return 'invalid_schedule' as const;
+        }
+        await client.query(
+          `INSERT INTO horarios (proveedor_id, dia_semana, hora_apertura, hora_cierre, status, disponibilidad)
+           VALUES ($1, $2, $3, $4, true, $5)`,
+          [id, schedule.dia_semana, schedule.hora_apertura, schedule.hora_cierre, schedule.disponibilidad]
+        );
+      }
+    }
+    const services = await client.query(
+      'SELECT id, name, duration, descripcion, precio, rating, es_destacado, orden FROM servicios WHERE proveedor_id = $1',
+      [id]
+    );
+    const schedules = await client.query(
+      'SELECT id, dia_semana, hora_apertura, hora_cierre, disponibilidad FROM horarios WHERE proveedor_id = $1',
+      [id]
+    );
+    await client.query('COMMIT');
+    return { servicios: services.rows, horario: schedules.rows };
+  } catch (error) {
+    await client.query('ROLLBACK');
+    throw error;
+  } finally {
+    client.release();
+  }
 };
 
 export const deleteProveedorById = async (id: string): Promise<boolean> => {

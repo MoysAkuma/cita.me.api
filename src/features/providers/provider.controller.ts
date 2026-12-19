@@ -77,6 +77,17 @@ export const updateProveedor = async (req: Request, res: Response, next: NextFun
   } catch (err) { next(err); }
 };
 
+export const updateProfile = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
+  try {
+    const userId = getUserIdFromToken(req, res);
+    if (!userId) return;
+    const result = await providerService.updateProfile(req.params['id'] as string, userId, req.body);
+    if (result === 'not_found') { errorResponse(res, 'Provider not found', 404); return; }
+    if (result === 'invalid_schedule') { errorResponse(res, 'Schedule has changed; reload the profile', 409); return; }
+    successResponse(res, result, 'Profile updated');
+  } catch (err) { next(err); }
+};
+
 export const deleteProveedor = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
   try {
     const deleted = await providerService.deleteProveedor(req.params['id'] as string);

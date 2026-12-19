@@ -144,6 +144,32 @@ Servidor por defecto:
 
 ## Endpoints Principales
 
+### Edicion de perfil de proveedor
+
+`PUT /proveedores/:id/profile` requiere un bearer token del propietario. Guarda
+en una transaccion el nombre comercial, descripcion, direccion, telefono,
+WhatsApp, nuevos servicios y cambios de horarios. Los horarios nuevos omiten
+`id`; los existentes deben incluir el `id` devuelto por `GET /proveedores/:id`.
+Los dias se numeran del 0 (domingo) al 6 (sabado). Un horario existente que ya
+no corresponde al proveedor o un horario nuevo para un dia ya registrado
+produce un error 409 y no guarda ningun cambio.
+
+```json
+{
+  "nombre_comercial": "Mi negocio",
+  "descripcion": "Descripcion",
+  "direccion": "Direccion",
+  "telefono": "1234567890",
+  "whatsapp": "1234567890",
+  "servicios": [{ "name": "Servicio", "descripcion": "", "duration": 30, "precio": 100 }],
+  "horarios": [{ "dia_semana": 1, "hora_apertura": "09:00", "hora_cierre": "18:00", "disponibilidad": "Normal" }]
+}
+```
+
+La respuesta incluye los servicios y horarios actuales. La modificacion o
+eliminacion por los endpoints existentes de proveedor, servicios y horarios
+tambien requiere ser propietario.
+
 ### Auth
 
 - `POST /auth/register`

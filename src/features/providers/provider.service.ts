@@ -3,7 +3,7 @@ import {
   CreateSucursalInput, UpdateSucursalInput,
   CreateEmpleadoInput, CreateServicioInput, UpdateServicioInput,
   CreateHorarioInput, UpdateHorarioInput, CreateDocumentacionInput,
-  CreateOnboardingInput
+  CreateOnboardingInput, UpdateProfileInput
 } from './provider.schema';
 import * as providerRepository from './provider.repository';
 
@@ -39,7 +39,7 @@ const buildCatalogueReference = (id?: number | null, name?: string | null): Prov
 };
 
 const providerServiceFields = 'id, name, duration,descripcion, precio, rating, es_destacado, orden';
-const providerScheduleFields = 'dia_semana, hora_apertura, hora_cierre, disponibilidad';
+const providerScheduleFields = 'id, dia_semana, hora_apertura, hora_cierre, disponibilidad';
 
 const enrichProviderData = async (provider: ProviderWithCatalogueNames) => {
   const [servicios, horario] = await Promise.all([
@@ -161,6 +161,10 @@ export const createProveedor = async (userId: string, input: CreateProviderInput
 
 export const updateProveedor = async (id: string, input: UpdateProviderInput) => {
   return providerRepository.updateProveedorById(id, input);
+};
+
+export const updateProfile = async (id: string, userId: string, input: UpdateProfileInput) => {
+  return providerRepository.updateProfile(id, userId, input);
 };
 
 export const deleteProveedor = async (id: string): Promise<boolean> => {

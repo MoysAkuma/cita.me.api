@@ -112,7 +112,10 @@ Ejemplo para ejecutar la migracion inicial manualmente:
 
 ```bash
 psql "postgresql://usuario:password@localhost:5432/citame" -f migrations/001_initial_schema.sql
+psql "postgresql://usuario:password@localhost:5432/citame" -f migrations/002_appointment_rescheduling.sql
 ```
+
+En bases de datos existentes, ejecuta la migracion `002` antes de usar las propuestas de cambio de cita.
 
 ## Correr la API
 
@@ -204,6 +207,7 @@ Subrecursos:
 ### Citas
 
 - `GET /citas`
+- `GET /citas/availability`
 - `GET /citas/:id`
 - `POST /citas`
 - `PUT /citas/:id`
@@ -211,6 +215,23 @@ Subrecursos:
 - `DELETE /citas/:id`
 - `GET /citas/:citaId/confirmaciones`
 - `POST /citas/:citaId/confirmaciones`
+
+`GET /citas?scope=requested` devuelve las citas solicitadas por el usuario autenticado;
+`scope=received` devuelve las solicitudes de sus negocios. Ambos aceptan `page` y `limit`.
+`GET /citas/availability` requiere autenticacion y los parametros `proveedor_id`,
+`servicio_id`, `fecha_solicitada` (`YYYY-MM-DD`) y `hora_solicitada` (`HH:mm`).
+Devuelve `data.available`, considerando las duraciones en minutos de ambos servicios:
+las citas pendientes y confirmadas y las propuestas pendientes ocupan el horario;
+los intervalos contiguos no se cruzan. El propietario puede enviar `cita_id` para
+excluir esa cita al proponer otro horario. La consulta es informativa y no reserva
+el horario ni impide solicitudes simultaneas desde la API.
+`POST /citas/:id/actions` acepta `accept`, `reject` o `propose` del proveedor;
+para `propose`, incluye `fecha_propuesta` (`YYYY-MM-DD`) y `hora_propuesta` (`HH:mm`).
+El solicitante responde con `accept_proposal` o `reject_proposal`. Una propuesta aceptada
+confirma la cita con la nueva fecha; al rechazarla, la cita original permanece pendiente.
+Las propuestas se muestran en la aplicacion; no se envian notificaciones por correo.
+Para preservar la aceptacion del solicitante, `PUT /citas/:id` solo modifica datos de
+contacto y notas; las fechas se cambian mediante el flujo de propuesta.
 
 ### Catalogos
 

@@ -13,6 +13,7 @@ const { updateProfileSchema } = require('../dist/features/providers/provider.sch
 
 const input = {
   nombre_comercial: 'Negocio',
+  categoria: 2,
   descripcion: '',
   direccion: '',
   telefono: '',
@@ -73,6 +74,9 @@ test('profile save checks ownership and rolls back conflicting schedules', async
     const result = await updateProfile('provider', 'owner', input);
     assert.equal(result.servicios[0].name, 'Servicio');
     assert.equal(result.horario[0].dia_semana, 0);
+    assert.ok(queries.some(({ sql, values }) =>
+      sql.includes('categoria = $6') && values.includes(2)
+    ));
     assert.equal(queries.at(-1).sql, 'COMMIT');
     assert.equal(released, 4);
   } finally {

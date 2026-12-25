@@ -139,10 +139,28 @@ export const updateProfile = async (id: string, userId: string, input: UpdatePro
       return 'not_found' as const;
     }
 
+    const profileFields = [
+      'nombre_comercial = $1',
+      'descripcion = $2',
+      'direccion = $3',
+      'telefono = $4',
+      'telefono_whatsapp = $5',
+    ];
+    const profileValues: unknown[] = [
+      input.nombre_comercial,
+      input.descripcion,
+      input.direccion,
+      input.telefono,
+      input.whatsapp,
+    ];
+    if (input.categoria !== undefined) {
+      profileFields.push(`categoria = $${profileValues.length + 1}`);
+      profileValues.push(input.categoria);
+    }
+    profileValues.push(id);
     await client.query(
-      `UPDATE proveedores SET nombre_comercial = $1, descripcion = $2, direccion = $3,
-       telefono = $4, telefono_whatsapp = $5 WHERE id = $6`,
-      [input.nombre_comercial, input.descripcion, input.direccion, input.telefono, input.whatsapp, id]
+      `UPDATE proveedores SET ${profileFields.join(', ')} WHERE id = $${profileValues.length}`,
+      profileValues
     );
     for (const service of input.servicios) {
       await client.query(

@@ -46,6 +46,7 @@ export const getProveedores = async (req: Request, res: Response, next: NextFunc
       estado: req.query['estado'] ? parseInt(req.query['estado'] as string) : undefined,
     };
     const { proveedores, total } = await providerService.getProveedores(page, limit, filters);
+    if (total === 0) { errorResponse(res, 'No providers found', 404); return; }
     paginatedResponse(res, proveedores, total, page, limit);
   } catch (err) { next(err); }
 };

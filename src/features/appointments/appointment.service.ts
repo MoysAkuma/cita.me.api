@@ -1,10 +1,17 @@
-import { CreateAppointmentInput, UpdateAppointmentInput, UpdateStatusInput, CreateConfirmacionInput } from './appointment.schema';
+import { CreateAppointmentInput, UpdateAppointmentInput, UpdateStatusInput, CreateConfirmacionInput, AppointmentActionInput, AppointmentAvailabilityInput } from './appointment.schema';
 import * as appointmentRepository from './appointment.repository';
 
-export const getCitas = async (page: number, limit: number, filters: { usuarioId?: string; proveedorId?: string }) => {
-  return appointmentRepository.findCitas(page, limit, filters);
+export const checkAvailability = async (input: AppointmentAvailabilityInput) => {
+  return appointmentRepository.checkAvailability(input);
 };
 
+export const getCitas = async (userId: string, page: number, limit: number, scope: 'requested' | 'received') => {
+  return appointmentRepository.findCitas(userId, page, limit, scope);
+};
+
+export const actOnCita = async (id: string, userId: string, input: AppointmentActionInput) => {
+  return appointmentRepository.actOnCita(id, userId, input);
+};
 export const getCitaById = async (id: string) => {
   return appointmentRepository.findCitaById(id);
 };

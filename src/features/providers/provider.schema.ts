@@ -69,6 +69,7 @@ export const updateProfileSchema = z.object({
   direccion: z.string().max(200),
   telefono: z.string().max(20),
   whatsapp: z.string().max(20),
+  categoria: z.number().int().positive().optional(),
   servicios: z.array(z.object({
     name: z.string().trim().min(1).max(100),
     descripcion: z.string().max(500),
